@@ -1,0 +1,66 @@
+; Source of the two PIO programs used by this project (for reference and for regenerating src/capture_pio.h with
+; tools/gen_pio_header.py). Ported from ADSBee's capture.pio. Both programs run at 48MHz: 24 cycles per 0.5us chip.
+
+.program preamble_matcher
+.define pulses_gpio 16        ; only used by the 'wait gpio' lines below, patched by gen_pio_header.py
+.define public mismatch_budget 4
+.define samples_per_chip 4
+
+fail_lo:
+    jmp y-- lo_next
+.wrap_target
+public follow_irq:
+    set pins, 0
+    mov osr, isr
+    out null, 2
+    wait 1 irq 4 rel
+    wait 0 gpio pulses_gpio
+    wait 1 gpio pulses_gpio
+    irq set 5 rel
+public set_budget:
+    set y, mismatch_budget
+chip:
+    out x, 1
+    jmp !x skip_chip
+    out x, 1
+    jmp !x expect_lo
+expect_hi:
+    set x, (samples_per_chip - 1)
+hi_sample:
+    jmp pin hi_next
+    jmp y-- hi_next
+    jmp follow_irq
+hi_next:
+    jmp x-- hi_sample [2]
+    jmp chip_end [1]
+expect_lo:
+    set x, (samples_per_chip - 1)
+lo_sample:
+    jmp pin fail_lo
+lo_next:
+    jmp x-- lo_sample [2]
+    jmp chip_end [1]
+skip_chip:
+    out x, 1 [20]
+chip_end:
+    jmp !osre chip
+matched:
+    set pins, 1
+    set y, 1
+rssi_wait_outer:
+    set x, 31
+rssi_wait_inner:
+    jmp x-- rssi_wait_inner [31]
+    jmp y-- rssi_wait_outer
+    irq wait 0 rel
+.wrap
+
+.program pulse_sampler
+public idle:
+    jmp pin start
+    jmp idle
+start:
+    pull noblock
+.wrap_target
+    in pins, 1 [3]
+.wrap
