@@ -1,5 +1,5 @@
 > [!CAUTION]
-> The current firmware is for validation only, and cannnot decode ADS-B signal yet
+> The current firmware is WIP! The RP2040 will decode ADSB packets if an antenna is attached
 
 ### ESP32S3
 - Initialize 2.4" display and display test results
