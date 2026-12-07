@@ -12,6 +12,8 @@ The RFly One has a 2.4" TFT display to show nearby air traffic on an offline map
 <img src="assets/RenderF.png" height="400">
 <img src="assets/RenderB.png" height="400">
 
+https://github.com/user-attachments/assets/4db7041f-a0d8-44c0-976f-1953cca95cc5
+
 ## Specifications
 
 ### Features
